@@ -1,5 +1,20 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 
 @plugin 'daisyui' {
-  themes: light;
+  themes:
+    lemonade --default,
+    forest;
+}
+
+@theme {
+  --font-text: "Inter", system-ui, sans-serif;
+  --font-head: "Space Grotesk", "Inter", system-ui, sans-serif;
+}
+
+.input {
+  --input-color: var(--color-edge);
+}
+
+.tabs-border .tab-active::before {
+  border-color: var(--color-primary);
 }

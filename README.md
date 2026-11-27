@@ -25,6 +25,16 @@ TAMU_API_KEY='your-tamu-api-key' npm run dev
 
 To run only the database container, use `docker compose up -d pgvector`.
 
+## Run frontend
+
+To run the frontend, navigate to `src/frontend/src` and run:
+`npm install`
+
+Then, run:
+`npm run dev`
+
+Finally, click on the link to open the website. Ensure the backend is also running (in a separate terminal) so that the searching works.
+
 ## REST API
 
 ```sh
