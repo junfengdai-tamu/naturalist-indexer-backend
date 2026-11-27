@@ -27,7 +27,7 @@ To run only the database container, use `docker compose up -d pgvector`.
 
 ## Run frontend
 
-To run the frontend, navigate to `src/frontend/src` and run:
+To run the frontend, navigate to `src/frontend/` and run:
 `npm install`
 
 Then, run:
