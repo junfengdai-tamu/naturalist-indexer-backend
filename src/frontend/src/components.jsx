@@ -5,13 +5,14 @@ export const SECONDARY_BUTTON =
   "btn btn-outline min-h-11 self-start border-edge"; // for secondary buttons
 
 // Component for each section of the page
-export function Section({ title, children }) {
+export function Section({ title, subtitle, children }) {
   return (
     <section className="grid gap-x-10 gap-y-3 md:grid-cols-[150px_minmax(0,1fr)]">
       <div>
         <h2 className="font-head text-xs font-bold tracking-widest text-muted uppercase">
           {title}
         </h2>
+        {subtitle && <p className="mt-1.5 text-sm text-muted">{subtitle}</p>}
       </div>
       <div className="flex min-w-0 flex-col gap-4">{children}</div>
     </section>

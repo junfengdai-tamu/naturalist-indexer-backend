@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import Markdown from "react-markdown";
 import { search } from "./api.js";
 import { getSpecies, getPassageBody, getTaxonLabel } from "./species.js";
 import { Section, QueryForm, TEXT_PANEL, SECONDARY_BUTTON } from "./components";
@@ -101,7 +102,10 @@ export default function SearchView() {
 
       {species.length > 0 && !species_list.isFetching && (
         <>
-          <Section title="Answer">
+          <Section
+            title="Answer"
+            subtitle="Reranked and explained by LLM with RAG"
+          >
             <div
               className={`${TEXT_PANEL} flex flex-col gap-4`}
               aria-live="polite"
@@ -114,7 +118,10 @@ export default function SearchView() {
             </div>
           </Section>
 
-          <Section title="Species">
+          <Section
+            title="Species"
+            subtitle="Dense retrieval similarity ranking"
+          >
             <ol className="border-t border-base-300">
               {visibleSpecies.map((item, index) => (
                 <SpeciesRow
@@ -166,9 +173,11 @@ function Answer({ answer }) {
     );
   } else if (answer.isSuccess) {
     return (
-      <p className="max-w-3xl text-lg leading-relaxed whitespace-pre-line">
-        {answer.data || "No answer was generated."}
-      </p>
+      <div className="max-w-3xl text-lg leading-relaxed [&_li]:ml-6 [&_ol]:list-decimal [&_p+p]:mt-3 [&_ul]:my-2 [&_ul]:list-disc">
+        <Markdown>
+          {answer.data || "No answer was generated."}
+        </Markdown>
+      </div>
     );
   } else {
     return null;
