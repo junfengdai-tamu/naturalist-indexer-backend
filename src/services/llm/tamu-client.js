@@ -52,6 +52,7 @@ export async function tamuJsonCompletion({ messages }) {
         signal: AbortSignal.timeout(120_000),
       });
     } catch (cause) {
+      console.error(`Could not reach TAMU AI API (attempt ${attempt + 1}/${RETRIES + 1}):`, cause);
       if (attempt < RETRIES) {
         await sleep(DELAY_SECONDS);
         continue;
@@ -61,6 +62,7 @@ export async function tamuJsonCompletion({ messages }) {
 
     if (response.status === 429) {
       const waitSeconds = retryAfterSeconds(response, attempt);
+      console.warn(`TAMU AI returned 429: ${await response.text().catch(() => '')}`);
       if (attempt < RETRIES) {
         console.warn(`TAMU AI rate limit reached; retrying in ${waitSeconds}s`);
         await sleep(waitSeconds);
@@ -72,19 +74,21 @@ export async function tamuJsonCompletion({ messages }) {
     }
 
     if (!response.ok) {
+      const body = await response.text().catch(() => '');
+      console.error(`TAMU AI API returned ${response.status} (attempt ${attempt + 1}/${RETRIES + 1}): ${body}`);
       if (response.status >= 500 && attempt < RETRIES) {
         await sleep(DELAY_SECONDS);
         continue;
       }
-      console.error(`TAMU AI API returned ${response.status}: ${await response.text()}`);
       throw tamuError('TAMU AI API request failed', 502);
     }
 
+    const raw = await response.text().catch(() => '');
     try {
-      const payload = await response.json();
+      const payload = JSON.parse(raw);
       return parseJsonContent(payload.choices?.[0]?.message?.content);
     } catch (cause) {
-      console.error('Could not parse TAMU AI response:', cause);
+      console.error(`Could not parse TAMU AI response (HTTP ${response.status}, ${response.headers.get('content-type')}): ${raw.slice(0, 500)}`, cause);
       throw tamuError('TAMU AI returned an invalid response', 502);
     }
   }

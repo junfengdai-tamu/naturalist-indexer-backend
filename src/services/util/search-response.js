@@ -57,7 +57,7 @@ async function answerFromPassages(query, passages) {
   const messages = [
     {
       role: 'system',
-      content: 'You answer questions using only the supplied iNaturalist passages. Re-rank the passages by relevance to the original query, then answer clearly in the query language. Do not invent facts. If the passages do not contain enough information, say so. Return a JSON object with exactly two fields: "answer" (string) and "ranked_passage_ids" (array of passage_id values ordered from most to least relevant). Include each supplied passage_id exactly once.',
+      content: 'You answer questions using only the supplied iNaturalist passages. Re-rank the passages by relevance to the original query, then answer clearly in the query language. Do not invent facts. If the passages do not contain enough information, say so. Return a JSON object with exactly two fields: "answer" (string) and "ranked_passage_ids" (array of the 10 most relevant passage_id values, ordered from most to least relevant, each supplied passage_id at most once).',
     },
     {
       role: 'user',

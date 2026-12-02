@@ -12,6 +12,11 @@ const EXAMPLES = [
   "water snake",
 ];
 
+const RETRIEVERS = {
+  dense: { label: "Dense RAG", subtitle: "Dense retrieval similarity ranking" },
+  bm25: { label: "BM25 RAG", subtitle: "BM25 keyword retrieval ranking" },
+};
+
 export default function SearchView() {
   // text is search box text
   // query is the actual search
@@ -19,12 +24,14 @@ export default function SearchView() {
   const [text, setText] = useState("");
   const [query, setQuery] = useState("");
   const [showAll, setShowAll] = useState(false);
+  // retriever is "dense" or "bm25"
+  const [retriever, setRetriever] = useState("dense");
 
   // Get species results from backend
   const species_list = useQuery({
-    queryKey: ["search", query, "species_list"],
+    queryKey: ["search", retriever, query, "species_list"],
     queryFn: async () => {
-      const result = await search("dense", query, false);
+      const result = await search(retriever, query, false);
       return getSpecies(result.sources);
     },
     enabled: query !== "",
@@ -33,9 +40,9 @@ export default function SearchView() {
 
   // Get LLM answer from backend
   const answer = useQuery({
-    queryKey: ["search", query, "answer"],
+    queryKey: ["search", retriever, query, "answer"],
     queryFn: async () => {
-      const result = await search("dense", query, true);
+      const result = await search(retriever, query, true);
       return result.answer;
     },
     enabled: species.length > 0,
@@ -71,6 +78,26 @@ export default function SearchView() {
           onSubmit={runSearch}
           busy={species_list.isFetching}
         >
+          <div
+            className="join"
+            role="group"
+            aria-label="Retrieval method"
+          >
+            {Object.entries(RETRIEVERS).map(([key, { label }]) => (
+              <button
+                key={key}
+                type="button"
+                className={`btn join-item ${retriever === key ? "btn-primary" : "btn-outline border-edge"}`}
+                aria-pressed={retriever === key}
+                onClick={() => {
+                  setRetriever(key);
+                  setShowAll(false);
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
           <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
             <span>Examples:</span>
             {EXAMPLES.map((example) => (
@@ -120,7 +147,7 @@ export default function SearchView() {
 
           <Section
             title="Species"
-            subtitle="Dense retrieval similarity ranking"
+            subtitle={RETRIEVERS[retriever].subtitle}
           >
             <ol className="border-t border-base-300">
               {visibleSpecies.map((item, index) => (
